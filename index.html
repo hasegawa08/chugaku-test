@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中3学力テスト 第2回（6/17）問題集</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: #f5f7fa;
+    color: #222;
+    min-height: 100vh;
+  }
+  header {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 1.5rem 1rem 1.2rem;
+    text-align: center;
+  }
+  header .label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #8899bb;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  header h1 { font-size: clamp(18px, 4vw, 26px); font-weight: 700; }
+  header p { font-size: 13px; color: #aab; margin-top: 4px; }
+
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 1rem;
+    background: #fff;
+    border-bottom: 1px solid #e8eaf0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .tab-btn {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active { color: #fff; }
+  .tab-btn:not(.active) { background: #f0f2f5; color: #666; border-color: #e0e2e8; }
+
+  .controls {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 12px 1rem;
+    background: #fff;
+    border-bottom: 1px solid #e8eaf0;
+  }
+  .ctrl-btn {
+    padding: 7px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    border: 1px solid #d0d4e0;
+    background: #fff;
+    color: #444;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .ctrl-btn:hover { background: #f0f2f5; }
+  .ctrl-btn.primary { background: #1a1a2e; color: #fff; border-color: #1a1a2e; }
+  .ctrl-btn.primary:hover { background: #2a2a4e; }
+
+  #score-bar {
+    display: none;
+    text-align: center;
+    padding: 8px;
+    background: #e8f4fd;
+    font-size: 14px;
+    color: #1a6fa8;
+    font-weight: 600;
+    border-bottom: 1px solid #c5e0f5;
+  }
+
+  main { max-width: 720px; margin: 0 auto; padding: 1rem; }
+
+  .q-card {
+    background: #fff;
+    border-radius: 12px;
+    border-left: 4px solid #ccc;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+    padding: 1rem 1.1rem;
+    margin-bottom: 12px;
+  }
+  .q-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .q-subject-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 10px;
+    color: #fff;
+  }
+  .q-num { font-size: 12px; color: #999; }
+  .q-text { font-size: 15px; font-weight: 600; line-height: 1.5; margin-bottom: 12px; }
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .choice-btn {
+    padding: 9px 10px;
+    background: #f5f7fa;
+    border: 1.5px solid #e0e2e8;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #333;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    line-height: 1.4;
+  }
+  .choice-btn:hover { background: #eaecf5; }
+  .choice-btn.correct { background: #e6f7ec; border-color: #52b76f; color: #1a6b34; font-weight: 600; }
+  .choice-btn.wrong { background: #fdecea; border-color: #e05c5c; color: #a52020; }
+  .answer-block {
+    display: none;
+    background: #f0faf4;
+    border: 1px solid #b2dcbf;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-top: 4px;
+  }
+  .answer-block .ans-label { font-size: 13px; font-weight: 700; color: #2a7a45; margin-bottom: 4px; }
+  .answer-block .ans-exp { font-size: 13px; color: #3a5c44; line-height: 1.5; }
+
+  @media (max-width: 480px) {
+    .choices { grid-template-columns: 1fr; }
+    header h1 { font-size: 18px; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 12px;
+    color: #aaa;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="label">令和8年度 北海道</div>
+  <h1>中3学力テスト 第2回（6/17）</h1>
+  <p>全教科 標準レベル 問題集 — 各教科10問・合計50問</p>
+</header>
+
+<div class="tab-bar" id="tab-bar"></div>
+
+<div class="controls">
+  <button class="ctrl-btn" onclick="shuffleQuestions()">🔀 シャッフル</button>
+  <button class="ctrl-btn" onclick="toggleAnswers()" id="toggle-btn">💡 解答・解説を表示</button>
+  <button class="ctrl-btn" onclick="resetAll()">↺ リセット</button>
+</div>
+
+<div id="score-bar">正解: <span id="sc">0</span> / <span id="st">0</span> 問</div>
+
+<main id="quiz-area"></main>
+
+<footer>中3学力テスト 第2回（6/17）対策問題集</footer>
+
+<script>
+const DATA = {
+  "国語": {
+    color: "#639922",
+    questions: [
+      {q:"次の漢字の読み方として正しいものはどれですか。「鮮明」",choices:["ア. せんみょう","イ. せんめい","ウ. あざやか","エ. きわめい"],answer:"イ",exp:"「鮮明」は「せんめい」と読み、はっきりくっきりしていることを意味する。"},
+      {q:"「石橋を叩いて渡る」の意味として正しいものはどれですか。",choices:["ア. 無駄なことをする","イ. 慎重に確かめてから行動する","ウ. 急いで行動する","エ. 危険を顧みずに進む"],answer:"イ",exp:"用心深く確かめながら慎重に行動するという意味のことわざ。"},
+      {q:"次の文の「が」の品詞として正しいものはどれですか。「私が話します。」",choices:["ア. 接続助詞","イ. 格助詞","ウ. 副助詞","エ. 終助詞"],answer:"イ",exp:"「が」が主語を示すときは格助詞。逆接の場合は接続助詞になる。"},
+      {q:"「いざ鎌倉」という故事成語の意味として正しいものはどれですか。",choices:["ア. 旅に出る準備をすること","イ. 重大な事態が起きたとき","ウ. 古いものを大切にすること","エ. 争いを始めること"],answer:"イ",exp:"一大事・緊急事態が起きたときに使う表現。鎌倉時代の武士が馳せ参じる様子が由来。"},
+      {q:"「春の風がやさしく吹いている。」の述語はどれですか。",choices:["ア. 春の","イ. 風が","ウ. やさしく","エ. 吹いている"],answer:"エ",exp:"述語は文の中心となる動詞・形容詞など。ここでは「吹いている」が述語。"},
+      {q:"「七転び八起き」の正しい意味はどれですか。",choices:["ア. 運動が得意なこと","イ. 何度失敗しても立ち上がること","ウ. 不注意で転ぶこと","エ. 柔軟に考えること"],answer:"イ",exp:"何度失敗しても諦めず立ち上がることを表すことわざ。"},
+      {q:"「接続語」の働きとして正しいものはどれですか。",choices:["ア. 動作の主体を示す","イ. 文と文をつなぐ","ウ. 動作の対象を示す","エ. 動詞を修飾する"],answer:"イ",exp:"「しかし・だから・そして」などのように、文と文・段落と段落をつなぐ働きをする。"},
+      {q:"詩の「体言止め」の説明として正しいものはどれですか。",choices:["ア. 動詞で行を終える技法","イ. 名詞や代名詞で行を終える技法","ウ. 形容詞で行を終える技法","エ. 疑問形で終える技法"],answer:"イ",exp:"体言止めとは名詞（体言）で詩の行末を締める表現技法で、余韻や強調の効果がある。"},
+      {q:"「矛盾」という故事成語の由来はどれですか。",choices:["ア. 日本の武道の話","イ. 中国の売り文句の話","ウ. ギリシャ神話の話","エ. インドの寓話"],answer:"イ",exp:"中国の故事が由来。何でも貫く矛と何でも防ぐ盾を同じ商人が売っていた話から、つじつまが合わないことを指す。"},
+      {q:"「彼女はとても速く走った。」の修飾語はどれですか。",choices:["ア. 彼女は","イ. とても","ウ. 走った","エ. 速く"],answer:"イ",exp:"「とても」は「速く」を修飾する副詞で修飾語の典型例。"},
+    ]
+  },
+  "数学": {
+    color: "#185FA5",
+    questions: [
+      {q:"(-3) × (-4) ÷ 2 を計算すると？",choices:["ア. -6","イ. 6","ウ. 12","エ. -12"],answer:"イ",exp:"(-3)×(-4)=12、12÷2=6。負×負=正。"},
+      {q:"x=2のとき、3x²-5x+1の値は？",choices:["ア. 3","イ. 5","ウ. 7","エ. -3"],answer:"ア",exp:"3×4-5×2+1=12-10+1=3。"},
+      {q:"一次方程式 2x-7=3 を解くと？",choices:["ア. x=2","イ. x=5","ウ. x=-2","エ. x=3"],answer:"イ",exp:"2x=3+7=10、x=5。移項して両辺を係数で割る。"},
+      {q:"y=3x において x=4 のとき y は？",choices:["ア. y=7","イ. y=12","ウ. y=1","エ. y=3/4"],answer:"イ",exp:"y=3×4=12。比例 y=ax に x=4 を代入。"},
+      {q:"半径3cmの円の面積は？",choices:["ア. 9π cm²","イ. 6π cm²","ウ. 3π cm²","エ. 18π cm²"],answer:"ア",exp:"円の面積=πr²=π×3²=9π cm²。"},
+      {q:"(-2)³ を計算すると？",choices:["ア. 6","イ. -6","ウ. 8","エ. -8"],answer:"エ",exp:"(-2)³=(-2)×(-2)×(-2)=-8。負の数の奇数乗は負。"},
+      {q:"方程式 3(x-2)=9 を解くと？",choices:["ア. x=5","イ. x=1","ウ. x=3","エ. x=-1"],answer:"ア",exp:"3x-6=9、3x=15、x=5。括弧を展開して移項する。"},
+      {q:"x:y=3:4 で x=9 のとき y は？",choices:["ア. y=12","イ. y=9","ウ. y=6","エ. y=3"],answer:"ア",exp:"比例式より 3y=4×9=36、y=12。"},
+      {q:"縦4cm・横6cm・高さ5cmの直方体の体積は？",choices:["ア. 120 cm³","イ. 60 cm³","ウ. 148 cm³","エ. 24 cm³"],answer:"ア",exp:"直方体の体積=縦×横×高さ=4×6×5=120 cm³。"},
+      {q:"絶対値が5である数はいくつありますか？",choices:["ア. 1個","イ. 2個","ウ. 3個","エ. 無数"],answer:"イ",exp:"絶対値が5の数は+5と-5の2つ。"},
+    ]
+  },
+  "英語": {
+    color: "#BA7517",
+    questions: [
+      {q:"「彼女は今、音楽を聞いています。」を英語にすると？",choices:["ア. She listens to music now.","イ. She is listening to music now.","ウ. She was listening to music.","エ. She listened to music now."],answer:"イ",exp:"「今〜している」は現在進行形（be動詞+動詞ing）を使う。"},
+      {q:"「私は明日、図書館に行くつもりです。」を英語にすると？",choices:["ア. I go to the library tomorrow.","イ. I am going to go to the library tomorrow.","ウ. I went to the library tomorrow.","エ. I have gone to the library tomorrow."],answer:"イ",exp:"「〜するつもりだ（予定）」は be going to を使う。"},
+      {q:"「あなたはここで走ってはいけません。」を英語にすると？",choices:["ア. You can't run here.","イ. You don't run here.","ウ. You must not run here.","エ. You should run here."],answer:"ウ",exp:"「〜してはいけない（禁止）」は must not を使う。"},
+      {q:"I want ( ) to the park. の（　）に入る語は？",choices:["ア. go","イ. going","ウ. to go","エ. went"],answer:"ウ",exp:"want to+動詞の原形（不定詞の名詞的用法）で「〜したい」を表す。"},
+      {q:"SVOO の文型として正しい英文はどれですか。",choices:["ア. She gave happy to me.","イ. She gave me a book.","ウ. She gave me happily.","エ. She gave a book for me."],answer:"イ",exp:"give A B は「AにBを与える」。AとBは両方名詞（代名詞）。"},
+      {q:"「彼は英語を上手に話すことができます。」を英語にすると？",choices:["ア. He may speak English well.","イ. He should speak English well.","ウ. He can speak English well.","エ. He must speak English well."],answer:"ウ",exp:"「〜できる（能力）」は can を使う。"},
+      {q:"「あなたは野菜をもっと食べるべきです。」を英語にすると？",choices:["ア. You can eat more vegetables.","イ. You should eat more vegetables.","ウ. You must eat more vegetables.","エ. You may eat more vegetables."],answer:"イ",exp:"「〜すべきだ（アドバイス）」は should を使う。"},
+      {q:"「She runs very fast.」の fast の品詞は何ですか。",choices:["ア. 名詞","イ. 形容詞","ウ. 副詞","エ. 動詞"],answer:"ウ",exp:"fast が runs という動詞を修飾しているので副詞。"},
+      {q:"This is a book ( ) you should read. の（　）に入る語は？",choices:["ア. what","イ. which","ウ. who","エ. whose"],answer:"イ",exp:"先行詞が a book（物）なので関係代名詞は which（または that）。"},
+      {q:"「彼女はとても忙しいので、来られません。」を英語で正しく表しているのは？",choices:["ア. She is so busy that she can't come.","イ. She is too busy to come.","ウ. アとイの両方正しい","エ. She is very busy, she can't come."],answer:"ウ",exp:"「so〜that...」と「too〜to...」はどちらも同じ意味を表す表現で、両方正しい。"},
+    ]
+  },
+  "理科": {
+    color: "#A32D2D",
+    questions: [
+      {q:"水の密度として正しいものはどれですか。",choices:["ア. 0.1 g/cm³","イ. 1.0 g/cm³","ウ. 10 g/cm³","エ. 100 g/cm³"],answer:"イ",exp:"水の密度は1.0 g/cm³。密度=質量÷体積で求められる。"},
+      {q:"物質が固体から液体に変化することを何といいますか。",choices:["ア. 蒸発","イ. 凝固","ウ. 融解","エ. 昇華"],answer:"ウ",exp:"固体→液体は融解。液体→固体は凝固、液体→気体は蒸発（気化）。"},
+      {q:"水素と酸素が結びついて水ができる反応を化学式で表すと？",choices:["ア. H₂+O₂→H₂O","イ. 2H₂+O₂→2H₂O","ウ. H₂+O→H₂O","エ. H+O₂→HO₂"],answer:"イ",exp:"化学反応式は原子の数が両辺で等しくなるよう係数を整える。"},
+      {q:"オームの法則を正しく表しているのはどれですか。",choices:["ア. 電流=電圧×抵抗","イ. 電圧=電流×抵抗","ウ. 抵抗=電流×電圧","エ. 電流=抵抗÷電圧"],answer:"イ",exp:"オームの法則：V=IR（電圧=電流×抵抗）。"},
+      {q:"塩酸と水酸化ナトリウム水溶液を混ぜると何が生成されますか。",choices:["ア. 酢酸と水","イ. 食塩（塩化ナトリウム）と水","ウ. 酸化ナトリウムと水","エ. 塩素と水"],answer:"イ",exp:"HCl+NaOH→NaCl+H₂O。酸とアルカリの中和で塩と水が生成される。"},
+      {q:"次のうち、有機物はどれですか。",choices:["ア. 食塩","イ. 砂糖","ウ. 鉄","エ. 水"],answer:"イ",exp:"有機物は炭素を含む物質。砂糖（ショ糖）は炭素・水素・酸素からなる有機物。"},
+      {q:"直列回路で電球2個をつないだとき、各電球の電圧について正しいのは？",choices:["ア. 2個とも電源電圧と同じ","イ. 2個の電圧の和が電源電圧と等しい","ウ. 2個の電圧はそれぞれ0V","エ. 電圧はかからない"],answer:"イ",exp:"直列回路では各部分の電圧の和が電源電圧と等しくなる。"},
+      {q:"原子について正しいものはどれですか。",choices:["ア. 原子は化学変化で分解できる","イ. 原子の種類を元素という","ウ. 原子は目で見ることができる","エ. 原子は無数の種類がある"],answer:"イ",exp:"原子の種類を元素という。原子は化学変化では分解できない。"},
+      {q:"水溶液の酸性・アルカリ性を調べる指示薬はどれですか。",choices:["ア. デンプン液","イ. ベネジクト液","ウ. リトマス紙","エ. ヨウ素液"],answer:"ウ",exp:"リトマス紙は酸性・アルカリ性・中性すべてに反応する。青→赤で酸性、赤→青でアルカリ性。"},
+      {q:"並列回路で電球2個をつないだとき、各電球にかかる電圧は？",choices:["ア. 電源電圧の半分ずつ","イ. 電源電圧と同じ","ウ. 2倍になる","エ. 0Vになる"],answer:"イ",exp:"並列回路では各分岐に同じ電圧（電源電圧）がかかる。"},
+    ]
+  },
+  "社会": {
+    color: "#4a4a8a",
+    questions: [
+      {q:"六大陸のうち最も面積が大きい大陸はどれですか。",choices:["ア. 北アメリカ大陸","イ. ユーラシア大陸","ウ. アフリカ大陸","エ. 南アメリカ大陸"],answer:"イ",exp:"最も広い大陸はユーラシア大陸。アジアとヨーロッパを合わせた大陸。"},
+      {q:"日本の最北端の島はどれですか。",choices:["ア. 対馬","イ. 択捉島","ウ. 与那国島","エ. 南鳥島"],answer:"イ",exp:"日本の最北端は択捉島（北方領土）。最東端は南鳥島、最西端は与那国島。"},
+      {q:"縄文時代の特徴として正しいものはどれですか。",choices:["ア. 稲作が広まった","イ. たて穴住居と土偶","ウ. 前方後円墳が作られた","エ. 律令制度が整った"],answer:"イ",exp:"縄文時代はたて穴住居に住み、土偶を作った時代。稲作は弥生時代から。"},
+      {q:"日本国憲法が施行されたのは何年ですか。",choices:["ア. 1945年","イ. 1946年","ウ. 1947年","エ. 1950年"],answer:"ウ",exp:"日本国憲法は1946年11月3日公布、1947年5月3日施行。"},
+      {q:"国民主権・基本的人権の尊重・平和主義は何と呼ばれますか。",choices:["ア. 三権分立","イ. 日本国憲法の三原則","ウ. 民主主義の原則","エ. 基本法の三本柱"],answer:"イ",exp:"国民主権・基本的人権の尊重・平和主義は日本国憲法の三原則（三大原理）。"},
+      {q:"季節風（モンスーン）の説明として正しいものはどれですか。",choices:["ア. 一年中同じ方向に吹く風","イ. 季節によって向きが変わる風","ウ. 山から谷へ吹く風","エ. 台風のこと"],answer:"イ",exp:"モンスーンは夏と冬で向きが逆転する季節風。日本の気候にも大きく影響する。"},
+      {q:"聖徳太子が定めた十七条の憲法の主な内容は？",choices:["ア. 農民の権利を守る","イ. 豪族に仏教を広める","ウ. 役人の心がけを示す","エ. 律令制度を整える"],answer:"ウ",exp:"十七条の憲法は役人（豪族）が守るべき政治の心がけを示したもの。"},
+      {q:"日本の国会について正しいものはどれですか。",choices:["ア. 一院制で衆議院のみ","イ. 二院制で衆議院と参議院","ウ. 三院制","エ. 貴族院と衆議院"],answer:"イ",exp:"日本の国会は衆議院と参議院からなる二院制（両院制）。"},
+      {q:"赤道が通る地域として正しいものはどれですか。",choices:["ア. ヨーロッパ","イ. オーストラリア","ウ. アフリカ大陸中央部","エ. 北アメリカ大陸"],answer:"ウ",exp:"赤道（緯度0度）はアフリカ大陸中央部・南アメリカ北部・東南アジア付近を通る。"},
+      {q:"基本的人権のうち「自由権」に含まれるものはどれですか。",choices:["ア. 選挙権","イ. 教育を受ける権利","ウ. 身体の自由","エ. 生存権"],answer:"ウ",exp:"自由権には身体の自由・精神の自由・経済活動の自由が含まれる。選挙権は参政権、教育・生存権は社会権。"},
+    ]
+  }
+};
+
+const ORDER = ["国語","数学","英語","理科","社会"];
+const active = new Set(ORDER);
+let current = [];
+let showAns = false;
+let userAns = {};
+
+function buildTabs() {
+  const bar = document.getElementById("tab-bar");
+  ORDER.forEach(name => {
+    const d = DATA[name];
+    const btn = document.createElement("button");
+    btn.className = "tab-btn active";
+    btn.textContent = name;
+    btn.style.background = d.color;
+    btn.style.borderColor = d.color;
+    btn.onclick = () => {
+      if (active.has(name)) {
+        active.delete(name);
+        btn.classList.remove("active");
+        btn.style.background = "";
+        btn.style.borderColor = "";
+      } else {
+        active.add(name);
+        btn.classList.add("active");
+        btn.style.background = d.color;
+        btn.style.borderColor = d.color;
+      }
+      renderQuiz();
+    };
+    bar.appendChild(btn);
+  });
+}
+
+function getQuestions() {
+  let qs = [];
+  ORDER.forEach(n => { if (active.has(n)) DATA[n].questions.forEach(q => qs.push({...q, subject:n})); });
+  return qs;
+}
+
+function shuffle(arr) {
+  for (let i=arr.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  return arr;
+}
+
+function renderQuiz() {
+  current = getQuestions();
+  userAns = {};
+  showAns = false;
+  document.getElementById("toggle-btn").textContent = "💡 解答・解説を表示";
+  document.getElementById("score-bar").style.display = "none";
+  const area = document.getElementById("quiz-area");
+  if (!current.length) { area.innerHTML = "<p style='color:#999;padding:2rem;text-align:center;'>教科を選んでください</p>"; return; }
+  let html = "";
+  current.forEach((q,i) => {
+    const d = DATA[q.subject];
+    html += `<div class="q-card" style="border-left-color:${d.color}">
+      <div class="q-meta">
+        <span class="q-subject-tag" style="background:${d.color}">${q.subject}</span>
+        <span class="q-num">問${i+1}</span>
+      </div>
+      <p class="q-text">${q.q}</p>
+      <div class="choices">`;
+    q.choices.forEach(c => {
+      html += `<button class="choice-btn" onclick="pick(${i},'${c.charAt(0)}')">${c}</button>`;
+    });
+    html += `</div>
+      <div class="answer-block" id="ans-${i}">
+        <div class="ans-label">答え：${q.answer}</div>
+        <div class="ans-exp">${q.exp}</div>
+      </div>
+    </div>`;
+  });
+  area.innerHTML = html;
+}
+
+function pick(i, choice) {
+  userAns[i] = choice;
+  const q = current[i];
+  q.choices.forEach(c => {
+    const btn = document.querySelector(`#quiz-area .q-card:nth-child(${i+1}) .choices button:nth-child(${q.choices.indexOf(c)+1})`);
+    if (!btn) return;
+    btn.classList.remove("correct","wrong");
+    if (c.charAt(0) === choice) btn.classList.add(choice===q.answer?"correct":"wrong");
+    if (showAns && c.charAt(0)===q.answer) btn.classList.add("correct");
+  });
+  updateScore();
+}
+
+function updateScore() {
+  let ok=0;
+  Object.keys(userAns).forEach(i=>{ if(userAns[i]===current[i].answer) ok++; });
+  const bar = document.getElementById("score-bar");
+  bar.style.display = "block";
+  document.getElementById("sc").textContent = ok;
+  document.getElementById("st").textContent = Object.keys(userAns).length;
+}
+
+function toggleAnswers() {
+  showAns = !showAns;
+  document.querySelectorAll(".answer-block").forEach((el,i) => {
+    el.style.display = showAns ? "block" : "none";
+  });
+  if (showAns) {
+    current.forEach((q,i) => {
+      const cards = document.querySelectorAll("#quiz-area .q-card");
+      if (!cards[i]) return;
+      const btns = cards[i].querySelectorAll(".choice-btn");
+      q.choices.forEach((c,j) => { if(c.charAt(0)===q.answer) btns[j].classList.add("correct"); });
+    });
+  }
+  document.getElementById("toggle-btn").textContent = showAns ? "💡 解答・解説を隠す" : "💡 解答・解説を表示";
+}
+
+function shuffleQuestions() {
+  current = shuffle(getQuestions());
+  userAns = {};
+  showAns = false;
+  document.getElementById("toggle-btn").textContent = "💡 解答・解説を表示";
+  document.getElementById("score-bar").style.display = "none";
+  const area = document.getElementById("quiz-area");
+  let html = "";
+  current.forEach((q,i) => {
+    const d = DATA[q.subject];
+    html += `<div class="q-card" style="border-left-color:${d.color}">
+      <div class="q-meta">
+        <span class="q-subject-tag" style="background:${d.color}">${q.subject}</span>
+        <span class="q-num">問${i+1}</span>
+      </div>
+      <p class="q-text">${q.q}</p>
+      <div class="choices">`;
+    q.choices.forEach(c => {
+      html += `<button class="choice-btn" onclick="pick(${i},'${c.charAt(0)}')">${c}</button>`;
+    });
+    html += `</div>
+      <div class="answer-block" id="ans-${i}">
+        <div class="ans-label">答え：${q.answer}</div>
+        <div class="ans-exp">${q.exp}</div>
+      </div>
+    </div>`;
+  });
+  area.innerHTML = html;
+}
+
+function resetAll() {
+  userAns = {};
+  showAns = false;
+  document.getElementById("toggle-btn").textContent = "💡 解答・解説を表示";
+  document.getElementById("score-bar").style.display = "none";
+  renderQuiz();
+}
+
+buildTabs();
+renderQuiz();
+</script>
+</body>
+</html>
